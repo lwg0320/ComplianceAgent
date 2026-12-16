@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+
+/*
+  Design notes: "daylight docket".
+  Warm paper, near-black ink, one loud colour. Four voices:
+    - Bricolage Grotesque for headings (the tool speaking loudly),
+    - Instrument Sans for the interface (the tool speaking normally),
+    - JetBrains Mono for every number, count and label (the record),
+    - Newsreader for document text: a DHCS question or a policy quote is always in serif,
+      so it is clear what the plan's documents say and what the tool says.
+  Two marks carry meaning and are used for nothing else: highlighter yellow for quoted policy
+  text, and ultramarine for what has been approved (and for the actions that lead there).
+*/
+@theme {
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", "Newsreader", Georgia, serif;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: 0.4rem;
+  --radius-md: 0.9rem;
+
+  --color-desk: #f2eee5;
+  --color-paper: #fbf9f4;
+  --color-raised: #ffffff;
+  --color-ink: #1a1814;
+  --color-ink-soft: #5a554b;
+  --color-ink-faint: #8a8477;
+  --color-rule: #d8d2c4;
+  --color-rule-soft: #e8e3d7;
+
+  --color-stamp: #2b39e8;
+  --color-stamp-dark: #1e2abf;
+  --color-stamp-wash: #e5e7ff;
+  --color-marker: #ffd640;
+  --color-marker-soft: #fff1b8;
+
+  --color-conflict: #b3261e;
+  --color-conflict-wash: #fbe8e5;
+  --color-review: #875000;
+  --color-review-wash: #fcefcf;
+  --color-partial: #0a6676;
+  --color-partial-wash: #dcf1f4;
+  --color-notfound: #4f5965;
+  --color-notfound-wash: #e7e8ea;
+  --color-covered: #0a6a42;
+  --color-covered-wash: #dff2e7;
+}
+
+html {
+  color-scheme: light;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background-color: var(--color-desk);
+  /* a faint dot grid, like the back of a ledger page */
+  background-image: radial-gradient(rgba(26, 24, 20, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: rgba(43, 57, 232, 0.2);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-stamp);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Page titles: the tool speaking loudly. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+/* Section labels: small, spaced, in the record's voice. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.7em;
+  background: var(--color-stamp);
+  border-radius: 1px;
+  transform: translateY(-0.08em) rotate(45deg);
+}
+/* Every count and number is set in the record's typeface. */
+.tabular-nums {
+  font-family: var(--font-mono);
+  font-size: 0.93em;
+}
+
+/* Quoted policy text: the only thing that is ever highlighted. */
+.quote-mark {
+  background: linear-gradient(to bottom, transparent 10%, var(--color-marker) 10%, var(--color-marker) 90%, transparent 90%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.05em 0.14em;
+  border-radius: 2px;
+}
+.quote-mark.disputed {
+  background: linear-gradient(to bottom, transparent 10%, var(--color-rule-soft) 10%, var(--color-rule-soft) 90%, transparent 90%);
+}
+
+/* The approval mark. Pressed once when an answer is approved. */
+.stamp {
+  display: inline-block;
+  border: 1.5px solid var(--color-stamp);
+  color: var(--color-stamp);
+  background: rgba(43, 57, 232, 0.06);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.18em 0.6em;
+  border-radius: 999px;
+  transform: rotate(-3deg);
+}
+@keyframes stamp-press {
+  0% { transform: rotate(-3deg) scale(1.7); opacity: 0; }
+  60% { transform: rotate(-3deg) scale(0.93); opacity: 1; }
+  100% { transform: rotate(-3deg) scale(1); opacity: 1; }
+}
+.stamp.pressed {
+  animation: stamp-press 260ms ease-out;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp.pressed,
+  .rise { animation: none; }
+}
+
+/* pdf.js text layer (the part of pdf_viewer.css this app needs) */
+.textLayer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 0;
+}
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.textLayer ::selection {
+  background: rgba(43, 57, 232, 0.25);
+}
+.textLayer span.quote-hit {
+  background: rgba(255, 221, 51, 0.45);
+  border-radius: 2px;
+}
+
+/* The explanation behind an info button: shown on hover, on keyboard focus, and after a tap. */
+.info-tip {
+  visibility: hidden;
+}
+.info:hover .info-tip,
+.info:focus-within .info-tip {
+  visibility: visible;
+}
+
+dialog::backdrop {
+  background: rgba(26, 24, 20, 0.45);
+  backdrop-filter: blur(3px);
+}
